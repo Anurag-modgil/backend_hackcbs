@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import SQLValidator from './sqlValidator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -82,6 +83,10 @@ class SQLiteManager {
     this.vectorDbPath = path.join(__dirname, '..', 'databases', `${sessionId}_vectors.db`);
   }
 
+  getSQLValidator() {
+    return new SQLValidator();
+  }
+
   // Create database from SQL file
   async createFromSQL(sqlContent) {
     try {
@@ -153,6 +158,14 @@ class SQLiteManager {
     sanitized = sanitized.replace(/collate\s*=\s*[\w-]+/gi, '');
     sanitized = sanitized.replace(/auto_increment\s*=\s*\d+/gi, '');
     sanitized = sanitized.replace(/auto_increment/gi, '');
+
+    // Remove ON UPDATE clauses not supported by SQLite
+    sanitized = sanitized.replace(/\bON\s+UPDATE\s+CURRENT_TIMESTAMP\s*\(\s*\)\b/gi, '');
+    sanitized = sanitized.replace(/\bON\s+UPDATE\s+CURRENT_TIMESTAMP\b/gi, '');
+
+    // Normalize CURRENT_TIMESTAMP defaults
+    sanitized = sanitized.replace(/DEFAULT\s+current_timestamp\s*\(\s*\)/gi, 'DEFAULT CURRENT_TIMESTAMP');
+    sanitized = sanitized.replace(/DEFAULT\s+CURRENT_TIMESTAMP\s*\(\s*\)/gi, 'DEFAULT CURRENT_TIMESTAMP');
 
     sanitized = convertMySQLTypes(sanitized);
 

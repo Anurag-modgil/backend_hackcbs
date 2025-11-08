@@ -6,48 +6,40 @@ class SQLValidator {
     this.parser = new Parser();
   }
 
-  /**
-   * Validate SQL syntax
-   */
   validate(sql, database = 'sqlite') {
     try {
-      const ast = this.parser.astify(sql, { database });
+      // Supported dialects: 'mysql', 'postgresql', 'sqlite'
+      const dialect = this._normalizeDialect(database);
+      const ast = this.parser.astify(sql, { database: dialect });
       return { valid: true, ast };
     } catch (error) {
-      return { 
-        valid: false, 
-        error: error.message 
+      return {
+        valid: false,
+        error: error.message,
       };
     }
   }
 
-  /**
-   * Check if SQL is SELECT only (read-only)
-   */
   isReadOnly(sql, database = 'sqlite') {
     try {
-      const ast = this.parser.astify(sql, { database });
+      const dialect = this._normalizeDialect(database);
+      const ast = this.parser.astify(sql, { database: dialect });
       const statements = Array.isArray(ast) ? ast : [ast];
-      
-      return statements.every(stmt => 
-        stmt.type && stmt.type.toLowerCase() === 'select'
-      );
+      return statements.every((stmt) => stmt.type && stmt.type.toLowerCase() === 'select');
     } catch (error) {
       return false;
     }
   }
 
-  /**
-   * Get list of tables used in query
-   */
   getTables(sql, database = 'sqlite') {
     try {
-      const tableList = this.parser.tableList(sql, { database });
-      return tableList.map(table => {
+      const dialect = this._normalizeDialect(database);
+      const tableList = this.parser.tableList(sql, { database: dialect });
+      return tableList.map((table) => {
         const parts = table.split('::');
-        return { 
-          type: parts[0], 
-          tableName: parts[parts.length - 1] 
+        return {
+          type: parts[0],
+          tableName: parts[parts.length - 1],
         };
       });
     } catch (error) {
@@ -55,41 +47,49 @@ class SQLValidator {
     }
   }
 
-  /**
-   * Convert AST back to SQL
-   */
   toSQL(ast, database = 'sqlite') {
     try {
-      return this.parser.sqlify(ast, { database });
+      const dialect = this._normalizeDialect(database);
+      return this.parser.sqlify(ast, { database: dialect });
     } catch (error) {
       throw new Error(`SQL generation failed: ${error.message}`);
     }
   }
 
-  /**
-   * Add LIMIT clause if not present
-   */
   ensureLimit(sql, limit = 100, database = 'sqlite') {
     try {
-      const ast = this.parser.astify(sql, { database });
+      const dialect = this._normalizeDialect(database);
+      const ast = this.parser.astify(sql, { database: dialect });
       const statements = Array.isArray(ast) ? ast : [ast];
-      
-      statements.forEach(stmt => {
+      statements.forEach((stmt) => {
         if (stmt.type === 'select' && !stmt.limit) {
           stmt.limit = {
             separator: '',
-            value: [{ type: 'number', value: limit }]
+            value: [{ type: 'number', value: limit }],
           };
         }
       });
-      
-      return this.parser.sqlify(statements.length === 1 ? statements[0] : statements, { database });
+      return this.parser.sqlify(statements.length === 1 ? statements[0] : statements, { database: dialect });
     } catch (error) {
-      // If parsing fails, append LIMIT manually
       if (!sql.toLowerCase().includes('limit')) {
         return `${sql.trim()} LIMIT ${limit}`;
       }
       return sql;
+    }
+  }
+
+  // Normalize user input dialect to values accepted by node-sql-parser
+  _normalizeDialect(database) {
+    const db = database?.toLowerCase();
+    switch (db) {
+      case 'mysql':
+        return 'mysql';
+      case 'postgres':
+      case 'postgresql':
+        return 'postgresql';
+      case 'sqlite':
+      default:
+        return 'sqlite';
     }
   }
 }

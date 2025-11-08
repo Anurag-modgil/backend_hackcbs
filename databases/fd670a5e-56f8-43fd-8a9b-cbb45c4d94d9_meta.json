@@ -1,5 +1,5 @@
 {
-  "sessionId": "efe1e0f1-81a8-4449-a9ba-6452ba9b32fb",
+  "sessionId": "fd670a5e-56f8-43fd-8a9b-cbb45c4d94d9",
   "fileName": "Test Database",
   "tables": [
     "about_hero",
@@ -17,7 +17,7 @@
     "pdf",
     "products"
   ],
-  "uploadedAt": "2025-11-08T18:29:13.137Z",
+  "uploadedAt": "2025-11-08T22:13:53.925Z",
   "schema": [
     {
       "name": "about_hero",
@@ -26,22 +26,22 @@
           "name": "id",
           "type": "INT",
           "pk": false,
-          "notNull": false,
+          "notNull": true,
           "defaultValue": null
         },
         {
           "name": "hero_title",
           "type": "VARCHAR",
           "pk": false,
-          "notNull": false,
-          "defaultValue": null
+          "notNull": true,
+          "defaultValue": "About Us"
         },
         {
           "name": "hero_description",
           "type": "TEXT",
           "pk": false,
-          "notNull": false,
-          "defaultValue": null
+          "notNull": true,
+          "defaultValue": "We are proud to serve industry leaders and innovative companies across various sectors with our reliable power solutions."
         },
         {
           "name": "hero_background_image",
@@ -55,21 +55,21 @@
           "type": "TINYINT",
           "pk": false,
           "notNull": false,
-          "defaultValue": null
+          "defaultValue": "1"
         },
         {
           "name": "created_at",
           "type": "TIMESTAMP",
           "pk": false,
-          "notNull": false,
-          "defaultValue": null
+          "notNull": true,
+          "defaultValue": "CURRENT_TIMESTAMP"
         },
         {
           "name": "updated_at",
           "type": "TIMESTAMP",
           "pk": false,
-          "notNull": false,
-          "defaultValue": null
+          "notNull": true,
+          "defaultValue": "CURRENT_TIMESTAMP"
         }
       ],
       "rowCount": 0,

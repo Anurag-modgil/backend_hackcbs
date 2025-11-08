@@ -1,6 +1,6 @@
 {
-  "sessionId": "472df657-b8e0-412b-a730-426e7753bbb9",
-  "fileName": "Power.sql",
+  "sessionId": "7a553a70-788b-4c42-92aa-f7a6e0a869a8",
+  "fileName": "Test Database",
   "tables": [
     "about_hero",
     "about_story",
@@ -17,7 +17,7 @@
     "pdf",
     "products"
   ],
-  "uploadedAt": "2025-11-08T18:17:34.732Z",
+  "uploadedAt": "2025-11-08T22:12:04.828Z",
   "schema": [
     {
       "name": "about_hero",
