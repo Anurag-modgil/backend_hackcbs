@@ -6,6 +6,75 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function normalizeDefaultValue(value) {
+  if (value === null || value === undefined) {
+    return null;
+  }
+
+  const trimmed = String(value).trim();
+  if (!trimmed || trimmed.toUpperCase() === 'NULL') {
+    return null;
+  }
+
+  const singleQuotedMatch = trimmed.match(/^'(.*)'$/s);
+  if (singleQuotedMatch) {
+    return singleQuotedMatch[1].replace(/''/g, "'");
+  }
+
+  return trimmed;
+}
+
+function mapRowValues(row) {
+  const mapped = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (typeof value === 'bigint') {
+      const asNumber = Number(value);
+      mapped[key] = Number.isSafeInteger(asNumber) ? asNumber : value.toString();
+    } else if (Buffer.isBuffer(value)) {
+      mapped[key] = value.toString('utf-8');
+    } else {
+      mapped[key] = value;
+    }
+  }
+  return mapped;
+}
+
+function convertMySQLTypes(statement) {
+  let converted = statement;
+
+  const replacements = [
+    { regex: /\btinyint\s*\(\s*1\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\btinyint\s*\(\s*\d+\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\bsmallint\s*\(\s*\d+\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\bmediumint\s*\(\s*\d+\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\bbigint\s*\(\s*\d+\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\bint\s*\(\s*\d+\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\binteger\s*\(\s*\d+\s*\)\b/gi, replacement: 'INTEGER' },
+    { regex: /\bdouble\s+precision\b/gi, replacement: 'REAL' },
+    { regex: /\bdouble\b/gi, replacement: 'REAL' },
+    { regex: /\bfloat\b/gi, replacement: 'REAL' },
+    { regex: /\bdecimal\s*\(\s*\d+\s*,\s*\d+\s*\)\b/gi, replacement: 'NUMERIC' },
+    { regex: /\bnumeric\s*\(\s*\d+\s*,\s*\d+\s*\)\b/gi, replacement: 'NUMERIC' },
+    { regex: /\bvarchar\s*\(\s*\d+\s*\)/gi, replacement: 'TEXT' },
+    { regex: /\bchar\s*\(\s*\d+\s*\)/gi, replacement: 'TEXT' },
+    { regex: /\bdatetime\b/gi, replacement: 'TEXT' },
+    { regex: /\btimestamp\b/gi, replacement: 'TEXT' },
+    { regex: /\bdate\b/gi, replacement: 'TEXT' },
+    { regex: /\btime\b/gi, replacement: 'TEXT' },
+    { regex: /\bboolean\b/gi, replacement: 'INTEGER' },
+    { regex: /\bbool\b/gi, replacement: 'INTEGER' },
+  ];
+
+  replacements.forEach(({ regex, replacement }) => {
+    converted = converted.replace(regex, replacement);
+  });
+
+  converted = converted.replace(/enum\s*\((?:[^)(]+|\((?:[^)(]+|\([^)(]*\))*\))*\)/gi, 'TEXT');
+  converted = converted.replace(/\bunsigned\b/gi, '');
+
+  return converted;
+}
+
 class SQLiteManager {
   constructor(sessionId) {
     this.sessionId = sessionId;
@@ -75,11 +144,17 @@ class SQLiteManager {
       return null;
     }
 
-    // Remove MySQL specific syntax like ALGORITHM, DEFINER, AUTO_INCREMENT
+    // Remove MySQL specific syntax like ALGORITHM, DEFINER, AUTO_INCREMENT, ENGINE, CHARSET, COLLATE
     let sanitized = trimmed.replace(/algorithm\s*=\s*\w+/gi, '');
+    sanitized = sanitized.replace(/engine\s*=\s*\w+/gi, '');
+    sanitized = sanitized.replace(/default\s+character\s+set\s*=\s*\w+/gi, '');
+    sanitized = sanitized.replace(/default\s+charset\s*=\s*\w+/gi, '');
+    sanitized = sanitized.replace(/character\s+set\s*=\s*\w+/gi, '');
+    sanitized = sanitized.replace(/collate\s*=\s*[\w-]+/gi, '');
     sanitized = sanitized.replace(/auto_increment\s*=\s*\d+/gi, '');
     sanitized = sanitized.replace(/auto_increment/gi, '');
-    sanitized = sanitized.replace(/character set\s*=\s*\w+/gi, '');
+
+    sanitized = convertMySQLTypes(sanitized);
 
     return sanitized.trim() || null;
   }
@@ -89,41 +164,46 @@ class SQLiteManager {
     const db = new Database(this.dbPath);
     
     try {
-      // Get all tables
       const tables = db.prepare(`
         SELECT name FROM sqlite_master 
         WHERE type='table' AND name NOT LIKE 'sqlite_%'
         ORDER BY name
       `).all();
 
-      const schema = tables.map(table => {
-        const tableName = table.name;
-        
-        // Get columns
-        const columns = db.prepare(`PRAGMA table_info(${tableName})`).all();
-        
-        // Get row count
-        const countResult = db.prepare(`SELECT COUNT(*) as count FROM ${tableName}`).get();
-        const rowCount = countResult.count;
-        
-        // Get sample rows
-        const sampleRows = db.prepare(
-          `SELECT * FROM ${tableName} LIMIT ${sampleLimit}`
-        ).all();
+      const schema = [];
 
-        return {
-          name: tableName,
-          columns: columns.map(col => ({
-            name: col.name,
-            type: col.type,
-            pk: col.pk === 1,
-            notNull: col.notnull === 1,
-            defaultValue: col.dflt_value
-          })),
-          rowCount,
-          sampleRows
-        };
-      });
+      for (const table of tables) {
+        const tableName = table.name;
+
+        try {
+          const columns = db.prepare(`PRAGMA table_info(${tableName})`).all();
+          const rowCountResult = db.prepare(`SELECT COUNT(*) as count FROM "${tableName}"`).get();
+          const rowCount = typeof rowCountResult?.count === 'number' ? rowCountResult.count : 0;
+
+          let sampleRows = [];
+          if (sampleLimit > 0) {
+            const rows = db
+              .prepare(`SELECT * FROM "${tableName}" LIMIT ${sampleLimit}`)
+              .all();
+            sampleRows = rows.map((row) => mapRowValues(row));
+          }
+
+          schema.push({
+            name: tableName,
+            columns: columns.map((col) => ({
+              name: col.name,
+              type: (col.type || 'TEXT').toUpperCase(),
+              pk: col.pk === 1,
+              notNull: col.notnull === 1,
+              defaultValue: normalizeDefaultValue(col.dflt_value),
+            })),
+            rowCount,
+            sampleRows,
+          });
+        } catch (tableError) {
+          console.warn(`Schema extraction warning for table "${tableName}": ${tableError.message}`);
+        }
+      }
 
       db.close();
       return schema;

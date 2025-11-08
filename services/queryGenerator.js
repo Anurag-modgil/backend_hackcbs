@@ -1,15 +1,15 @@
-import OpenAI from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import SQLValidator from '../utils/sqlValidator.js';
 
-// Initialize OpenAI with API key check
-const openai = process.env.OPENAI_API_KEY 
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
+// Initialize Gemini with API key check
+const gemini = 'AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc'
+  ? new GoogleGenerativeAI('AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc')
   : null;
 
 class QueryGenerator {
   constructor() {
-    if (!openai) {
-      throw new Error('OpenAI API key not configured. Please set OPENAI_API_KEY in .env file');
+    if (!gemini) {
+      throw new Error('Gemini API key not configured. Please set GEMINI_API_KEY in .env file');
     }
     this.validator = new SQLValidator();
   }
@@ -17,18 +17,32 @@ class QueryGenerator {
   async generateSQL(userQuery, relevantContext, schema) {
     try {
       const systemPrompt = this.buildSystemPrompt(schema, relevantContext);
-      
-      const response = await openai.chat.completions.create({
-        model: 'gpt-4o',
-        temperature: 0,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userQuery }
+      // New (Correct)
+const model = gemini.getGenerativeModel({ model: 'gemini-2.5-flash' });
+
+      const response = await model.generateContent({
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              {
+                text: `${systemPrompt}\n\nUSER QUESTION:\n${userQuery}`,
+              },
+            ],
+          },
         ],
-        response_format: { type: 'json_object' }
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: 'application/json',
+        },
       });
-      
-      const result = JSON.parse(response.choices[0].message.content);
+
+      const responseText = response?.response?.text();
+      if (!responseText) {
+        throw new Error('No response returned from Gemini');
+      }
+
+      const result = JSON.parse(responseText);
       
       // Validate generated SQL
       const validation = this.validator.validate(result.sql);
@@ -73,12 +87,12 @@ RELEVANT CONTEXT:
 ${contextSnippets}
 
 INSTRUCTIONS:
-1. Generate a valid SQLite query that answers the user's question
-2. Use ONLY tables and columns that exist in the schema
-3. Add LIMIT clause if not specified (default to 100)
-4. Provide a clear explanation of what the query does
-5. Estimate confidence (0-1) based on schema match
-6. List all tables used in the query
+1. Generate a valid SQLite query that answers the user's question.
+2. Use ONLY tables and columns that exist in the schema.
+3. Add LIMIT clause if not specified (default to 100).
+4. Provide a clear explanation of what the query does.
+5. Estimate confidence (0-1) based on schema match.
+6. List all tables used in the query.
 
 OUTPUT FORMAT (JSON):
 {
@@ -89,9 +103,9 @@ OUTPUT FORMAT (JSON):
 }
 
 SAFETY RULES:
-- Never use DROP, DELETE, UPDATE, or INSERT
-- Only generate SELECT queries
-- Validate column and table names against schema`;
+- Never use DROP, DELETE, UPDATE, or INSERT.
+- Only generate SELECT queries.
+- Validate column and table names against schema.`;
   }
 }
 

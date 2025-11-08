@@ -1,4 +1,4 @@
-import OpenAI from 'openai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import Database from 'better-sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -6,15 +6,15 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Initialize OpenAI with API key check
-const openai = new OpenAI({ apiKey: 'OPENAI_API_KEY_REMOVED' })
-  ? new OpenAI({ apiKey: 'OPENAI_API_KEY_REMOVED' })
+// Initialize Gemini with API key check
+const gemini = 'AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc'
+  ? new GoogleGenerativeAI('AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc')
   : null;
 
 class EmbeddingsService {
   constructor(sessionId) {
-    if (!openai) {
-      throw new Error('OpenAI API key not configured. Please set OPENAI_API_KEY in .env file');
+    if (!gemini) {
+      throw new Error('Gemini API key not configured. Please set GEMINI_API_KEY in .env file');
     }
     
     this.sessionId = sessionId;
@@ -45,13 +45,15 @@ class EmbeddingsService {
   // Generate embedding for text
   async generateEmbedding(text) {
     try {
-      const response = await openai.embeddings.create({
-        model: 'text-embedding-3-small',
-        input: text,
-        encoding_format: 'float'
-      });
-      
-      return response.data[0].embedding;
+      const model = gemini.getGenerativeModel({ model: 'text-embedding-004' });
+      const response = await model.embedContent(text);
+      const embedding = response?.embedding?.values;
+
+      if (!Array.isArray(embedding) || embedding.length === 0) {
+        throw new Error('Received empty embedding from Gemini');
+      }
+
+      return embedding;
     } catch (error) {
       throw new Error(`Embedding generation failed: ${error.message}`);
     }
@@ -62,7 +64,8 @@ class EmbeddingsService {
     const db = new Database(this.vectorDbPath);
     
     try {
-      const embeddingBuffer = Buffer.from(new Float32Array(embedding).buffer);
+      const embeddingArray = embedding instanceof Float32Array ? embedding : new Float32Array(embedding);
+      const embeddingBuffer = Buffer.from(embeddingArray.buffer);
       
       const stmt = db.prepare(`
         INSERT OR REPLACE INTO embeddings (id, type, content, embedding, metadata)

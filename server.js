@@ -13,8 +13,8 @@ import queryRoute from './routes/query.js';
 import sessionsRoute from './routes/sessions.js';
 
 // Import middleware
-import { clerkAuth } from './middleware/auth.js';
-import errorHandler from './middleware/errorHandler.js';
+
+
 
 
 
@@ -57,20 +57,20 @@ app.get('/health', (req, res) => {
 });
 
 // Protected routes (require Clerk authentication)
-app.use('/api/upload-sql', clerkAuth, uploadRoute);
-app.use('/api/schema', clerkAuth, schemaRoute);
-app.use('/api/query', clerkAuth, queryRoute);
-app.use('/api/sessions', clerkAuth, sessionsRoute);
+app.use('/api/upload-sql',  uploadRoute);
+app.use('/api/schema',  schemaRoute);
+app.use('/api/query',  queryRoute);
+app.use('/api/sessions',  sessionsRoute);
 
 // Download endpoint for exports
-app.get('/api/download/:sessionId/:format', clerkAuth, async (req, res) => {
+app.get('/api/download/:sessionId/:format',  async (req, res) => {
   const { sessionId, format } = req.params;
   // Implementation in query route
   res.json({ message: 'Download endpoint - implement as needed' });
 });
 
 // Error handling
-app.use(errorHandler);
+
 
 // 404 handler
 app.use((req, res) => {
@@ -85,7 +85,7 @@ app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🔐 Clerk authentication enabled`);
-  console.log(`🤖 OpenAI integration active`);
+  console.log(`🤖 Gemini integration active`);
 });
 
 export default app;

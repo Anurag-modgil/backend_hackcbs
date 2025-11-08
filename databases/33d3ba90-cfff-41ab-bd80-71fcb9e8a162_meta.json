@@ -1,0 +1,1095 @@
+{
+  "sessionId": "33d3ba90-cfff-41ab-bd80-71fcb9e8a162",
+  "userId": "user_35C0FJg4owmVwJJ92ky28Qv8b6r",
+  "fileName": "Power",
+  "tables": [
+    "about_hero",
+    "about_story",
+    "active_certifications",
+    "active_clients",
+    "active_products",
+    "admin_users",
+    "certifications",
+    "certifications_content",
+    "clients",
+    "client_statistics",
+    "home_about",
+    "home_hero",
+    "pdf",
+    "products"
+  ],
+  "uploadedAt": "2025-11-08T13:56:20.464Z",
+  "schema": [
+    {
+      "name": "about_hero",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_background_image",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "about_story",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "story_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "story_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "story_image",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "active_certifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_image",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_issuer",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "issue_date",
+          "type": "DATE",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "expiry_date",
+          "type": "DATE",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_number",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "active_clients",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_name",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_industry",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_logo",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_website",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_featured",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "active_products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_category",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "category_display_name",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_features",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_image_1",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_image_2",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "specification_image_1",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "specification_image_2",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "admin_users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "username",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "password_hash",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "full_name",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "role",
+          "type": "ENUM",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "last_login",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "certifications",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_image",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_issuer",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "issue_date",
+          "type": "DATE",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "expiry_date",
+          "type": "DATE",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "certificate_number",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "certifications_content",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "section_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "section_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "clients",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_name",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_industry",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_logo",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_website",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_featured",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "client_statistics",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "happy_clients",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "countries_served",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "years_experience",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "client_satisfaction",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "home_about",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "about_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "about_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "quality_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "quality_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "years_number",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "years_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "years_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "home_hero",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_subtitle",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_product_list",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "hero_image",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "pdf",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "pdf_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "pdf_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "pdf_location",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "pdf_type",
+          "type": "ENUM",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "file_size",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    },
+    {
+      "name": "products",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_title",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_category",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_description",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_features",
+          "type": "TEXT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_image_1",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "product_image_2",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "specification_image_1",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "specification_image_2",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "is_active",
+          "type": "TINYINT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "display_order",
+          "type": "INT",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        }
+      ],
+      "rowCount": 0,
+      "sampleRows": []
+    }
+  ]
+}

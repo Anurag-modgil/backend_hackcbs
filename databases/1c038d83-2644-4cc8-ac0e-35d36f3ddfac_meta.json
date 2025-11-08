@@ -1,0 +1,64 @@
+{
+  "sessionId": "1c038d83-2644-4cc8-ac0e-35d36f3ddfac",
+  "fileName": "Test Database",
+  "tables": [
+    "users"
+  ],
+  "uploadedAt": "2025-11-08T18:21:32.816Z",
+  "schema": [
+    {
+      "name": "users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "INTEGER",
+          "pk": true,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": true,
+          "defaultValue": null
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": null
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "pk": false,
+          "notNull": false,
+          "defaultValue": "CURRENT_TIMESTAMP"
+        }
+      ],
+      "rowCount": 3,
+      "sampleRows": [
+        {
+          "id": 1,
+          "name": "John Doe",
+          "email": "john@example.com",
+          "created_at": "2025-11-08 18:21:28"
+        },
+        {
+          "id": 2,
+          "name": "Jane Smith",
+          "email": "jane@example.com",
+          "created_at": "2025-11-08 18:21:28"
+        },
+        {
+          "id": 3,
+          "name": "Bob Wilson",
+          "email": "bob@example.com",
+          "created_at": "2025-11-08 18:21:28"
+        }
+      ]
+    }
+  ]
+}

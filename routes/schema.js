@@ -14,10 +14,18 @@ router.get('/:sessionId', async (req, res, next) => {
     const { sessionId } = req.params;
     
     // Verify session belongs to user
-    await verifySessionOwnership(sessionId, req.userId);
+    const metadata = await verifySessionOwnership(sessionId, req.userId);
     
     const sqlManager = new SQLiteManager(sessionId);
-    const schema = sqlManager.extractSchema(3);
+    let schema = Array.isArray(metadata.schema) ? metadata.schema : [];
+
+    if (!schema.length) {
+      try {
+        schema = sqlManager.extractSchema(3);
+      } catch (schemaError) {
+        throw new Error(`Schema extraction failed: ${schemaError.message}`);
+      }
+    }
     
     res.json({
       sessionId,
@@ -42,6 +50,8 @@ async function verifySessionOwnership(sessionId, userId) {
     if (metadata.userId !== userId) {
       throw new Error('Unauthorized access to session');
     }
+
+     return metadata;
   } catch (error) {
     throw new Error(`Session not found or unauthorized: ${error.message}`);
   }
