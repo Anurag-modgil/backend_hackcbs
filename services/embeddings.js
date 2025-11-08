@@ -7,8 +7,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Initialize OpenAI with API key check
-const openai = new OpenAI({ apiKey: 'OPENAI_API_KEY_REMOVED' })
-  ? new OpenAI({ apiKey: 'OPENAI_API_KEY_REMOVED' })
+const openai = new OpenAI({ apiKey: '' })
+  ? new OpenAI({ apiKey: '' })
   : null;
 
 class EmbeddingsService {
