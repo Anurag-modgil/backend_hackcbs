@@ -1,12 +1,14 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import Database from 'better-sqlite3';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { QdrantClient } from "@qdrant/js-client-rest";
+import { v4 as uuidv4 } from 'uuid';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Initialize Gemini with API key check
+const client = new QdrantClient({ host: "localhost", port: 6333 });
+
 const gemini = 'AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc'
   ? new GoogleGenerativeAI('AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc')
   : null;
@@ -16,33 +18,24 @@ class EmbeddingsService {
     if (!gemini) {
       throw new Error('Gemini API key not configured. Please set GEMINI_API_KEY in .env file');
     }
-    
+
     this.sessionId = sessionId;
-    this.vectorDbPath = path.join(__dirname, '..', 'databases', `${sessionId}_vectors.db`);
-    this.initVectorDB();
+    this.collectionName = `session_${sessionId}`;
+    this.collectionReady = false;
   }
 
-  // Initialize vector database
-  initVectorDB() {
-    const db = new Database(this.vectorDbPath);
-    
-    db.exec(`
-      CREATE TABLE IF NOT EXISTS embeddings (
-        id TEXT PRIMARY KEY,
-        type TEXT NOT NULL,
-        content TEXT NOT NULL,
-        embedding BLOB NOT NULL,
-        metadata TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      
-      CREATE INDEX IF NOT EXISTS idx_type ON embeddings(type);
-    `);
-    
-    db.close();
+  // Ensure collection exists in Qdrant
+  async ensureCollection(size) {
+    const existingCollections = await client.getCollections();
+    if (!existingCollections.collections.some(c => c.name === this.collectionName)) {
+      await client.createCollection(this.collectionName, {
+        vectors: { size, distance: "Cosine" },
+      });
+    }
+    this.collectionReady = true;
   }
 
-  // Generate embedding for text
+  // Generate embedding for text using Gemini
   async generateEmbedding(text) {
     try {
       const model = gemini.getGenerativeModel({ model: 'text-embedding-004' });
@@ -59,97 +52,81 @@ class EmbeddingsService {
     }
   }
 
-  // Store embedding
   async storeEmbedding(id, type, content, embedding, metadata = {}) {
-    const db = new Database(this.vectorDbPath);
-    
-    try {
-      const embeddingArray = embedding instanceof Float32Array ? embedding : new Float32Array(embedding);
-      const embeddingBuffer = Buffer.from(embeddingArray.buffer);
-      
-      const stmt = db.prepare(`
-        INSERT OR REPLACE INTO embeddings (id, type, content, embedding, metadata)
-        VALUES (?, ?, ?, ?, ?)
-      `);
-      
-      stmt.run(
-        id,
-        type,
-        content,
-        embeddingBuffer,
-        JSON.stringify(metadata)
-      );
-      
-      db.close();
-    } catch (error) {
-      db.close();
-      throw new Error(`Failed to store embedding: ${error.message}`);
+    if (!this.collectionReady) {
+      await this.ensureCollection(embedding.length);
     }
+  
+    // Convert ID to a valid UUID or number string
+    const safeId = uuidv4();
+  
+    await client.upsert(this.collectionName, {
+      points: [{
+        id: safeId,                      // UUID string generated here
+        vector: embedding,
+        payload: {
+          original_id: id,               // Preserve original descriptive ID in payload
+          type,
+          content,
+          ...metadata
+        }
+      }]
+    });
   }
 
-  // Calculate cosine similarity
+  // Calculate cosine similarity (optional as Qdrant handles search)
   cosineSimilarity(vecA, vecB) {
-    let dotProduct = 0;
-    let normA = 0;
-    let normB = 0;
-    
+    let dotProduct = 0,
+      normA = 0,
+      normB = 0;
     for (let i = 0; i < vecA.length; i++) {
       dotProduct += vecA[i] * vecB[i];
       normA += vecA[i] * vecA[i];
       normB += vecB[i] * vecB[i];
     }
-    
     return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
   }
 
-  // Search similar embeddings
+  // Search similar embeddings in Qdrant
   async searchSimilar(queryEmbedding, topK = 4) {
-    const db = new Database(this.vectorDbPath);
-    
+    if (!this.collectionReady) {
+      throw new Error(`Collection ${this.collectionName} does not exist`);
+    }
     try {
-      const allEmbeddings = db.prepare('SELECT * FROM embeddings').all();
-      
-      const results = allEmbeddings.map(row => {
-        const storedEmbedding = new Float32Array(row.embedding.buffer);
-        const similarity = this.cosineSimilarity(queryEmbedding, storedEmbedding);
-        
-        return {
-          id: row.id,
-          type: row.type,
-          text: row.content,
-          score: similarity,
-          meta: JSON.parse(row.metadata || '{}')
-        };
+      const searchResult = await client.search(this.collectionName, {
+        vector: queryEmbedding,
+        limit: topK,
       });
-      
-      // Sort by similarity and return top K
-      results.sort((a, b) => b.score - a.score);
-      
-      db.close();
-      return results.slice(0, topK);
+
+      return searchResult.map(item => ({
+        id: item.id,
+        type: item.payload.type,
+        text: item.payload.content,
+        score: item.score,
+        meta: item.payload,
+      }));
     } catch (error) {
-      db.close();
-      throw new Error(`Search failed: ${error.message}`);
+      throw new Error(`Qdrant search failed: ${error.message}`);
     }
   }
 
-  // Index schema for RAG
+  // Index schema for retrieval augmented generation
   async indexSchema(schema) {
     const snippets = [];
-    
+
     for (const table of schema) {
-      // Index table definition
+      // Table definition snippet
       const tableSnippet = {
         id: `schema_${table.name}`,
         type: 'schema',
-        content: `TABLE ${table.name} (${table.columns.map(c => 
+        content: `TABLE ${table.name} (${table.columns.map(c =>
           `${c.name} ${c.type}${c.pk ? ' PRIMARY KEY' : ''}${c.notNull ? ' NOT NULL' : ''}`
         ).join(', ')})`,
         metadata: { table: table.name, rowCount: table.rowCount }
       };
       snippets.push(tableSnippet);
-      
-      // Index sample rows
+
+      // Sample row snippets
       table.sampleRows.forEach((row, idx) => {
         snippets.push({
           id: `row_${table.name}_${idx}`,
@@ -159,8 +136,8 @@ class EmbeddingsService {
         });
       });
     }
-    
-    // Generate and store embeddings
+
+    // Generate and store embeddings in Qdrant
     for (const snippet of snippets) {
       const embedding = await this.generateEmbedding(snippet.content);
       await this.storeEmbedding(
@@ -171,7 +148,7 @@ class EmbeddingsService {
         snippet.metadata
       );
     }
-    
+
     return snippets.length;
   }
 }
