@@ -35,7 +35,7 @@ dirs.forEach(dir => {
 
 // Middleware
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:8080',
+  origin: "*",
   credentials: true
 }));
 app.use(express.json({ limit: '50mb' }));
