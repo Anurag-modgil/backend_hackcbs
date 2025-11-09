@@ -112,11 +112,10 @@ class EmbeddingsService {
 
   // Index schema for retrieval augmented generation
   async indexSchema(schema) {
-    const snippets = [];
+    let count = 0;
 
     for (const table of schema) {
-      // Table definition snippet
-      const tableSnippet = {
+      const snippet = {
         id: `schema_${table.name}`,
         type: 'schema',
         content: `TABLE ${table.name} (${table.columns.map(c =>
@@ -124,21 +123,7 @@ class EmbeddingsService {
         ).join(', ')})`,
         metadata: { table: table.name, rowCount: table.rowCount }
       };
-      snippets.push(tableSnippet);
 
-      // Sample row snippets
-      table.sampleRows.forEach((row, idx) => {
-        snippets.push({
-          id: `row_${table.name}_${idx}`,
-          type: 'sample',
-          content: `SAMPLE from ${table.name}: ${JSON.stringify(row)}`,
-          metadata: { table: table.name }
-        });
-      });
-    }
-
-    // Generate and store embeddings in Qdrant
-    for (const snippet of snippets) {
       const embedding = await this.generateEmbedding(snippet.content);
       await this.storeEmbedding(
         snippet.id,
@@ -147,9 +132,10 @@ class EmbeddingsService {
         embedding,
         snippet.metadata
       );
+      count += 1;
     }
 
-    return snippets.length;
+    return count;
   }
 }
 
