@@ -7,7 +7,11 @@ import { v4 as uuidv4 } from 'uuid';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const client = new QdrantClient({ host: "localhost", port: 6333 });
+const client = new QdrantClient({
+  url: "https://eeb00213-23e5-41dd-9888-93cccbbf2509.us-east-1-1.aws.cloud.qdrant.io:6333",
+  apiKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.lYxLHj66sjeBktcrqf5VkcueFhpadMxlT2V5SbP_KaQ",
+});
+
 
 const gemini = 'AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc'
   ? new GoogleGenerativeAI('AIzaSyAVVZTVckZvjQkQVDl0YOXnf5_UsL06hCc')
